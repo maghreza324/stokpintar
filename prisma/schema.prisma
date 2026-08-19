@@ -1,0 +1,68 @@
+// Skema database MVP StokPintar.
+// DB: SQLite untuk kemudahan setup. Provider tinggal diganti ke "postgresql"
+// di fase berikutnya (multi-toko/multi-user) tanpa mengubah query di kode.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Admin/pengguna sistem. MVP hanya 1 admin (FR-08),
+// field role disiapkan agar mudah dikembangkan ke multi-user (Fase 3).
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("admin")
+  createdAt    DateTime @default(now())
+}
+
+// Data master barang (FR-01).
+model Barang {
+  id          String   @id @default(cuid())
+  nama        String
+  kategori    String
+  satuan      String
+  harga       Float
+  stokAwal    Float    @default(0)
+  stokSaatIni Float    @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  transaksi Transaksi[]
+  prediksi  Prediksi[]
+
+  @@index([kategori])
+}
+
+// Transaksi penjualan harian (FR-02).
+model Transaksi {
+  id                     String   @id @default(cuid())
+  barangId               String
+  barang                 Barang   @relation(fields: [barangId], references: [id], onDelete: Cascade)
+  tanggal                DateTime
+  jumlahTerjual          Float
+  hargaJualSaatTransaksi Float
+  createdAt              DateTime @default(now())
+
+  @@index([barangId, tanggal])
+}
+
+// Hasil prediksi yang sudah dihitung sistem, disimpan sebagai riwayat (FR-04).
+model Prediksi {
+  id              String   @id @default(cuid())
+  barangId        String
+  barang          Barang   @relation(fields: [barangId], references: [id], onDelete: Cascade)
+  periodeMulai    DateTime
+  periodeAkhir    DateTime
+  jumlahPrediksi  Float
+  metode          String // contoh: "moving_average"
+  jumlahMingguData Int
+  tanggalDihitung DateTime @default(now())
+
+  @@index([barangId, tanggalDihitung])
+}
