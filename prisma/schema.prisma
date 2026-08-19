@@ -1,13 +1,13 @@
-// Skema database MVP StokPintar.
-// DB: SQLite untuk kemudahan setup. Provider tinggal diganti ke "postgresql"
-// di fase berikutnya (multi-toko/multi-user) tanpa mengubah query di kode.
+// Skema database StokPintar. Provider: PostgreSQL (hosted, mis. Neon/Supabase)
+// supaya bisa jalan di hosting serverless (Vercel dkk) — SQLite berbasis file
+// tidak cocok karena filesystem-nya tidak permanen di lingkungan tsb.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
